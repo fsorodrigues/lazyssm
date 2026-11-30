@@ -126,11 +126,11 @@ func TestStaleAuthFailureTimeoutDoesNotCloseRetry(t *testing.T) {
 func TestAuthFailureCountdownRoundsUp(t *testing.T) {
 	failedAt := time.Date(2026, time.August, 21, 12, 0, 0, 0, time.UTC)
 
-	if got := authFailureRemaining(failedAt.Add(500*time.Millisecond), failedAt); got != 14*time.Second+500*time.Millisecond {
-		t.Fatalf("remaining duration = %s, want 14.5s", got)
+	if got := authFailureRemaining(failedAt.Add(500*time.Millisecond), failedAt); got != authFailureTimeout-500*time.Millisecond {
+		t.Fatalf("remaining duration = %s, want %s", got, authFailureTimeout-500*time.Millisecond)
 	}
-	if got := (int((authFailureRemaining(failedAt.Add(500*time.Millisecond), failedAt) + time.Second - 1) / time.Second)); got != 15 {
-		t.Fatalf("remaining seconds = %d, want 15", got)
+	if got := int((authFailureRemaining(failedAt.Add(500*time.Millisecond), failedAt) + time.Second - 1) / time.Second); got != int((authFailureTimeout+time.Second-1)/time.Second) {
+		t.Fatalf("remaining seconds = %d, want %d", got, int((authFailureTimeout+time.Second-1)/time.Second))
 	}
 }
 
